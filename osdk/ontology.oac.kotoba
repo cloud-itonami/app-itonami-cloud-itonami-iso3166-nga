@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-nga
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ngamarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-nga")
+  (:iri-base "https://itonami.cloud/ns/nga-market-entry-compliance#")
+
+  (class :nga-market-entry-compliance/StatutoryRequirement
+    (:extends [:kotoba/Resource])
+    (:implements [:nga-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nga-market-entry-compliance/entityId)
+    (:required [:nga-market-entry-compliance/entityId :nga-market-entry-compliance/iso3Code :nga-market-entry-compliance/statuteCategory :nga-market-entry-compliance/requirementText :nga-market-entry-compliance/sourceUrl :nga-market-entry-compliance/retrievedAt :nga-market-entry-compliance/isVerified])
+    (:invariant "sourceUrl is non-nil AND retrievedAt is non-nil AND isVerified is true")
+    (:meaning "Enforces that every StatutoryRequirement must cite a source URL that was actually fetched and read, with no fabricated entries."))
+
+  (class :nga-market-entry-compliance/CultureCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:nga-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nga-market-entry-compliance/entityId)
+    (:required [:nga-market-entry-compliance/entityId :nga-market-entry-compliance/iso3Code :nga-market-entry-compliance/cultureCategory :nga-market-entry-compliance/itemName :nga-market-entry-compliance/summaryText :nga-market-entry-compliance/sourceUrl :nga-market-entry-compliance/retrievedAt])
+    (:invariant "sourceUrl is non-nil AND retrievedAt is non-nil")
+    (:meaning "Enforces that every CultureCatalogEntry must cite a source URL that was actually fetched and read, mirroring the statute catalog discipline."))
+
+  (class :nga-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:nga-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nga-market-entry-compliance/entityId)
+    (:required [:nga-market-entry-compliance/entityId :nga-market-entry-compliance/phaseName :nga-market-entry-compliance/phaseOrder :nga-market-entry-compliance/isCompleted :nga-market-entry-compliance/completedAt])
+    (:invariant "phaseOrder is unique and strictly increasing per RegisteredEntity")
+    (:meaning "Ensures MarketEntryPhase records maintain a consistent sequential ordering within an entity's workflow."))
+
+  (class :nga-market-entry-compliance/RegisteredEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:nga-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nga-market-entry-compliance/entityId)
+    (:required [:nga-market-entry-compliance/entityId :nga-market-entry-compliance/entityName :nga-market-entry-compliance/registrationStatus :nga-market-entry-compliance/taxClassification :nga-market-entry-compliance/registeredAt :nga-market-entry-compliance/lastUpdated])
+    (:invariant "isImmutable is true AND recordedAt is non-nil")
+    (:meaning "Guarantees that ComplianceGovernanceRecord entries are append-only and never modified after creation."))
+
+  (class :nga-market-entry-compliance/ComplianceGovernanceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:nga-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :nga-market-entry-compliance/entityId)
+    (:required [:nga-market-entry-compliance/entityId :nga-market-entry-compliance/governorAction :nga-market-entry-compliance/decisionRationale :nga-market-entry-compliance/recordedAt :nga-market-entry-compliance/isImmutable])
+    (:invariant "registrationStatus is one of [pending, verified, rejected] AND lastUpdated >= registeredAt")
+    (:meaning "Constrains the registration status of a RegisteredEntity to a valid state transition path."))
+
+  (relation :nga-market-entry-compliance/statutoryRequirementForEntity
+    (:from :nga-market-entry-compliance/RegisteredEntity)
+    (:to :nga-market-entry-compliance/StatutoryRequirement)
+    (:foreign-key :nga-market-entry-compliance/entityId))
+
+  (relation :nga-market-entry-compliance/cultureEntryForCountry
+    (:from :nga-market-entry-compliance/RegisteredEntity)
+    (:to :nga-market-entry-compliance/CultureCatalogEntry)
+    (:foreign-key :nga-market-entry-compliance/entityId))
+
+  (relation :nga-market-entry-compliance/phaseBelongsToEntity
+    (:from :nga-market-entry-compliance/RegisteredEntity)
+    (:to :nga-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :nga-market-entry-compliance/entityId))
+
+  (relation :nga-market-entry-compliance/governanceRecordForPhase
+    (:from :nga-market-entry-compliance/MarketEntryPhase)
+    (:to :nga-market-entry-compliance/ComplianceGovernanceRecord)
+    (:foreign-key :nga-market-entry-compliance/entityId))
+
+  (relation :nga-market-entry-compliance/governanceRecordForEntity
+    (:from :nga-market-entry-compliance/RegisteredEntity)
+    (:to :nga-market-entry-compliance/ComplianceGovernanceRecord)
+    (:foreign-key :nga-market-entry-compliance/entityId))
+
+  (action :nga-market-entry-compliance/register-market-entry-entity
+    (:target :nga-market-entry-compliance/RegisteredEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new RegisteredEntity record and initiates the market-entry compliance workflow for a Nigerian entity."))
+
+  (action :nga-market-entry-compliance/verify-statutory-requirement
+    (:target :nga-market-entry-compliance/StatutoryRequirement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a StatutoryRequirement as verified after confirming it against the cited source URL."))
+
+  (action :nga-market-entry-compliance/advance-market-entry-phase
+    (:target :nga-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks the current MarketEntryPhase as completed and transitions to the next phase in the workflow."))
+
+  (action :nga-market-entry-compliance/append-governance-decision
+    (:target :nga-market-entry-compliance/ComplianceGovernanceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit-ledger entry recording a governor decision for a market-entry entity or phase."))
+
+  (action :nga-market-entry-compliance/reject-entity-registration
+    (:target :nga-market-entry-compliance/RegisteredEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the registration status of a RegisteredEntity to rejected and triggers a governance record."))
+
+)
