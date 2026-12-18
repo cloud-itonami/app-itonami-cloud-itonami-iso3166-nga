@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RegisteredEntity } from './RegisteredEntity.js';
+import type { Iso3166NgaSchemeEntry } from './Iso3166NgaSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,27 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace StatutoryRequirement {
+export namespace Iso3166NgaReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'iso3Code'
-    | 'isVerified'
-    | 'requirementText'
-    | 'retrievedAt'
-    | 'sourceUrl'
-    | 'statuteCategory'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly appliesToEntities: $SingleLinkAccessor<RegisteredEntity>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166NgaSchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,12 +58,6 @@ export namespace StatutoryRequirement {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -69,39 +70,39 @@ export namespace StatutoryRequirement {
     /**
      *   property status: active
      *
-     *   display name: 'Iso3Code'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly iso3Code: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'ReceiptId'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RequirementText'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requirementText: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'RootCid'
      */
-    readonly retrievedAt: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceUrl'
+     *   display name: 'SchemeEntryId'
      */
-    readonly sourceUrl: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatuteCategory'
+     *   display name: 'StorageBackend'
      */
-    readonly statuteCategory: $PropType['string'] | undefined;
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace StatutoryRequirement {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<StatutoryRequirement, StatutoryRequirement.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166NgaReceipt, Iso3166NgaReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StatutoryRequirement.Props = keyof StatutoryRequirement.Props,
-  > = $Osdk.Instance<StatutoryRequirement, OPTIONS, K>;
+    K extends keyof Iso3166NgaReceipt.Props = keyof Iso3166NgaReceipt.Props,
+  > = $Osdk.Instance<Iso3166NgaReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof StatutoryRequirement.Props = keyof StatutoryRequirement.Props,
+    K extends keyof Iso3166NgaReceipt.Props = keyof Iso3166NgaReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface StatutoryRequirement extends $ObjectTypeDefinition {
+export interface Iso3166NgaReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'StatutoryRequirement';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166NgaReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: StatutoryRequirement.ObjectSet;
-    props: StatutoryRequirement.Props;
-    linksType: StatutoryRequirement.Links;
-    strictProps: StatutoryRequirement.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'StatutoryRequirement';
-    description: 'A single legal or regulatory requirement from the Nigeria statute catalog, keyed by ISO3 country code, with provenance to a fetched source URL.';
-    displayName: 'Statutory Requirement';
+    objectSet: Iso3166NgaReceipt.ObjectSet;
+    props: Iso3166NgaReceipt.Props;
+    linksType: Iso3166NgaReceipt.Links;
+    strictProps: Iso3166NgaReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166NgaReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-NGA.';
+    displayName: 'ISO3166-NGA Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +160,24 @@ export interface StatutoryRequirement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appliesToEntities: $ObjectMetadata.Link<RegisteredEntity, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166NgaSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,12 +193,6 @@ export interface StatutoryRequirement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -198,39 +205,39 @@ export interface StatutoryRequirement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Iso3Code'
+       *   display name: 'OntologyVerificationState'
        */
-      iso3Code: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'ReceiptId'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequirementText'
+       *   display name: 'RepositoryAnchorId'
        */
-      requirementText: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'RootCid'
        */
-      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUrl'
+       *   display name: 'SchemeEntryId'
        */
-      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatuteCategory'
+       *   display name: 'StorageBackend'
        */
-      statuteCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface StatutoryRequirement extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.StatutoryRequirement';
+    rid: 'ri.Iso3166NgaReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const StatutoryRequirement = {
+export const Iso3166NgaReceipt = {
   type: 'object',
-  apiName: 'StatutoryRequirement',
+  apiName: 'Iso3166NgaReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.StatutoryRequirement',
+    rid: 'ri.Iso3166NgaReceipt',
   },
-} satisfies StatutoryRequirement & { internalDoNotUseMetadata: { rid: string } } as StatutoryRequirement;
+} satisfies Iso3166NgaReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166NgaReceipt;
